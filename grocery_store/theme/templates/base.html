@@ -1,0 +1,135 @@
+{% load static tailwind_tags %}
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+    <title>{% block title %}{% endblock %}</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta http-equiv="X-UA-Compatible" content="ie=edge">
+		{% tailwind_css %}
+	</head>
+
+	<body>
+    <nav class="bg-white shadow-md px-6 py-4">
+  <div class="container mx-auto flex items-center justify-between">
+    
+    <!-- Logo -->
+    <div class="flex items-center space-x-2">
+      {% if default_vendor and default_vendor.logo %}
+        <a href="{% url 'home' %}">
+          <img src="{{ default_vendor.logo.url }}" alt="Logo" class="h-10 w-auto">
+        </a>
+      {% else %}
+        <a href="{% url 'home' %}">
+          <img src="https://img.freepik.com/premium-vector/grocery-shopping-business-commerce-logo-design-template_76712-487.jpg" alt="Logo" class="h-10 w-auto">
+        </a>
+      {% endif %}
+
+      {% if default_vendor and default_vendor.shop_name %}
+        <span class="text-xl font-bold text-green-600">{{ default_vendor.shop_name }}</span>
+      {% else %}
+        <span class="text-xl font-bold text-green-600">GroceryStore</span>
+      {% endif %}
+    </div>
+
+    <!-- Search Bar -->
+    <div class="flex-1 mx-6 max-w-xl relative">
+      <form method="get" action="{% url 'search_results' %}" id="search-form">
+        <input 
+          type="text"
+          name = "q"
+          id = "search-input"
+          placeholder="Search for products..." 
+          class="w-full px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-green-400" autocomplete = "off"
+        >
+        <ul id="suggestions-list" class="absolute bg-white border w-64 mt-1 rounded shadow z-10 hidden"></ul>
+      </form>
+    </div>
+
+    <!-- Right Side: Address | Cart | Account -->
+    <div class="flex items-center space-x-6 text-sm">
+
+      <!-- Address-->
+      <div class="text-gray-700 hover:text-green-600 cursor-pointer">
+        📍 <span class="hidden sm:inline">Your Address</span>
+      </div>
+
+      <!-- Cart-->
+      <div class="text-gray-700 hover:text-green-600 cursor-pointer">
+        <a href="{% url 'view_cart' %}" class = 'relative'>
+          🛒 Cart
+          {% if cart_count > 0 %}
+            <span class="cart-count absolute -top-2 -right-2 bg-red-500 text-white text-xs px-2 rounded-full">({{ cart_count }})</span>
+          {% endif %}
+        </a>
+      </div>
+
+      <!-- Account-->
+      <div class="text-gray-700 hover:text-green-600 cursor-pointer">
+        {% if request.user.is_authenticated %}
+          {% if request.user.role == 'vendor' and request.user.is_vendor_approved %}
+            👤<a href="{% url "vendor_dashboard" %}">Account</a>
+          {% else %}
+            👤 <a href="{% url 'profile' %}">Account</a>
+          {% endif %}
+          
+        {% else %}
+          👤 <a href="{% url 'login' %}">Account</a>
+        {% endif %}
+      </div>
+      
+    </div>
+
+  </div>
+</nav>
+
+			{% block content  %}{% endblock %}
+
+
+		{% if debug %}
+    		<script src="http://localhost:8000/__reload__/reload.js"></script>
+		{% endif %}
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const searchInput = document.getElementById("search-input");
+        const suggestionsList = document.getElementById("suggestions-list");
+
+        searchInput.addEventListener("input", function () {
+            const query = this.value;
+
+            if (query.length < 2) {
+                suggestionsList.classList.add("hidden");
+                suggestionsList.innerHTML = "";
+                return;
+            }
+
+            fetch(`/search/suggestions/?term=${query}`)
+                .then(response => response.json())
+                .then(data => {
+                    suggestionsList.innerHTML = "";
+                    data.forEach(item => {
+                        const li = document.createElement("li");
+                        li.textContent = item;
+                        li.classList.add("px-4", "py-2", "hover:bg-gray-200", "cursor-pointer");
+                        li.addEventListener("click", () => {
+                            searchInput.value = item;
+                            suggestionsList.classList.add("hidden");
+                            document.getElementById("search-form").submit();  // Optional if you have a form
+                        });
+                        suggestionsList.appendChild(li);
+                    });
+                    suggestionsList.classList.remove("hidden");
+                });
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!searchInput.contains(e.target) && !suggestionsList.contains(e.target)) {
+                suggestionsList.classList.add("hidden");
+            }
+        });
+    });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    {% block extra_scripts %}{% endblock %}
+	</body>
+</html>

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Cart{% endblock %}
+
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <h1 class="text-3xl font-bold mb-6">Shopping Cart</h1>
+  
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- Left: Cart Items -->
+    <div class="md:col-span-2 space-y-6">
+      {% for item in cart_items %}
+      <div class="flex items-start justify-between border-b pb-4">
+        <div class="flex space-x-4">
+          <img src="{{ item.product.image.url }}" class="w-28 h-28 object-cover rounded" alt="{{ item.product.name }}">
+          <div>
+            <h3 class="text-lg font-semibold">{{ item.product.name }}</h3>
+            <p class="text-sm text-gray-600">{{ item.product.description }}</p>
+            {% if item.product.has_discount %}
+              <p class="text-green-600 font-bold">
+                ₹{{ item.product.get_final_price|floatformat:2 }}/kg
+                <span class="text-sm text-gray-500 line-through ml-2">₹{{ item.product.price }}/kg</span>
+              </p>
+            {% else %}
+              <p class="text-gray-800 font-semibold">₹{{ item.product.price }}/kg</p>
+            {% endif %}
+            <p class="text-green-600 text-sm mt-1">In stock</p>
+          </div>
+        </div>
+        <div class="flex flex-col items-end space-y-2">
+          <form method="post" action="{% url 'update_cart' item.id %}">
+            {% csrf_token %}
+            <input type="number" name="weight" value="{{ item.weight }}" step="0.01" min="0.1" onchange="this.form.submit()" class="border px-2 py-1 rounded">
+        </form>
+          <form method="post" action="{% url 'remove_from_cart' item.id %}">
+            {% csrf_token %}
+            <button type="submit" class="text-sm text-red-600 hover:underline">Remove</button>
+          </form>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-gray-500">Your cart is empty.</p>
+      {% endfor %}
+      <a href="{% url 'home' %}" class="bg-green-500 text-center hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium">Continue Shopping</a>
+    </div>
+
+    <!-- Right: Order Summary -->
+    <div class="bg-gray-50 p-6 rounded-lg shadow">
+      <h2 class="text-xl font-semibold mb-4">Order summary</h2>
+      <div class="flex justify-between py-2">
+        <span>Subtotal</span>
+        <span>₹{{ subtotal|floatformat:2 }}</span>
+      </div>
+      <div class="flex justify-between py-2">
+        <span>Shipping estimate</span>
+        <span>₹{{ shipping|default:50 }}</span>
+      </div>
+      <div class="flex justify-between py-2 border-b">
+      </div>
+      <div class="flex justify-between py-4 font-bold text-lg">
+        <span>Order total</span>
+        <span>₹{{ total|floatformat:2 }}</span>
+      </div>
+      <a href="{% url 'checkout' %}" class="block text-center bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded mt-4">
+        Checkout
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

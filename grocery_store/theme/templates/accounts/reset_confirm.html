@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}Reset_Confirm{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-10 p-6 bg-white rounded shadow">
+    <h2 class="text-2xl font-semibold mb-4 text-green-700">Reset Your Password</h2>
+
+    {% if validlink %}
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <div class="mb-4">
+            <label class="block font-semibold">New Password</label>
+            {{ form.new_password1.errors }}
+            {{ form.new_password1|add_class:"border p-2 w-full" }}
+        </div>
+
+        <div class="mb-4">
+            <label class="block font-semibold">Confirm New Password</label>
+            {{ form.new_password2.errors }}
+            {{ form.new_password2|add_class:"border p-2 w-full" }}
+        </div>
+
+        <button type="submit" class="bg-green-600 text-white px-6 py-2 rounded">
+            Change Password
+        </button>
+    </form>
+    {% else %}
+    <p class="text-red-600 font-semibold">
+        The password reset link is invalid, possibly because it has already been used. Please request a new password reset.
+    </p>
+    <a href="{% url 'password_reset' %}" class="text-blue-600 hover:underline mt-4 inline-block">Reset Password Again</a>
+    {% endif %}
+</div>
+{% endblock %}

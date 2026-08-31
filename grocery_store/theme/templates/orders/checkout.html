@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}CheckOut{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto p-6 bg-white shadow-md rounded-lg mt-6">
+    <h2 class="text-2xl font-bold mb-6 text-gray-800">Checkout</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- Phone Number -->
+        <div class="mb-4">
+            <label class="block font-semibold mb-1 text-gray-700">Phone Number</label>
+            <input type="text" name="phone_number"  required class="border border-gray-300 p-2 w-full rounded">
+        </div>
+
+        <!-- Shipping Address -->
+        <div class="mb-4">
+            <label for="shipping_address" class="block font-semibold mb-1 text-gray-700">Shipping Address</label>
+            <select name="shipping_address" required class="border border-gray-300 p-2 w-full rounded">
+                {% for address in addresses %}
+                <option value="{{ address.id }}" {% if address == default_address %}selected{% endif %}>
+                    {{ address.label }} - {{ address.house_number }}, {{ address.street_area }}, {{ address.city }}, {{ address.state }} - {{ address.pincode }}
+                </option>
+                {% endfor %}
+            </select>
+            <a href="{% url 'add_address' %}" class="text-blue-600 text-sm underline mt-2 inline-block">+ Add New Address</a>
+        </div>
+
+        <!-- Cart Items -->
+        <div class="mb-4">
+            <label class="block font-semibold mb-1 text-gray-700">Items in Cart</label>
+            <ul class="border border-gray-200 rounded p-4 space-y-2 bg-gray-50">
+                {% for item in cart_items %}
+                <li class="text-sm text-gray-700">
+                    {{ item.product.name }} — 
+                    {{ item.weight }} kg × ₹{{ item.product.get_final_price|floatformat:2 }}/kg =
+                    ₹{{ item.weight|floatformat:2|floatformat }} × {{ item.product.get_final_price|floatformat:2 }} = 
+                    <span class="font-semibold">₹{{ item.subtotal|floatformat:2 }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="mb-6">
+            <label class="block font-semibold mb-1 text-gray-700">Payment Method</label>
+            <select name="payment_method" class="border border-gray-300 p-2 w-full rounded" required>
+                <option value="COD">Cash on Delivery</option>
+                <option value="UPI">UPI</option>
+                <option value="CARD">Credit/Debit Card</option>
+            </select>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded transition duration-200">
+            Place Order
+        </button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-xl mx-auto mt-10 p-6 bg-white shadow rounded text-center">
+  <h2 class="text-xl font-bold text-red-600 mb-4">Confirm Deletion</h2>
+  <p>Are you sure you want to delete <strong>{{ product.name }}</strong>?</p>
+  <form method="POST" class="mt-6">
+    {% csrf_token %}
+    <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded mr-2">Yes, Delete</button>
+    <a href="{% url 'product_detail' product.slug %}" class="bg-gray-300 px-4 py-2 rounded">Cancel</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="bg-gray-100 py-8 px-4">
+  <h2 class="text-2xl font-bold mb-6 text-center">All Products</h2>
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    {% for product in products %}
+      <a href="{% url 'product_detail' product.slug %}" class="bg-white rounded-lg shadow hover:shadow-lg transition p-4">
+        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-48 object-cover rounded">
+        <h3 class="text-lg font-semibold mt-2">{{ product.name }}</h3>
+        {% if product.has_discount %}
+          <p class="text-green-600 font-bold">
+            ₹{{ product.get_final_price|floatformat:2 }}/kg
+            <span class="text-sm text-gray-500 line-through ml-2">₹{{ product.price }}/kg</span>
+          </p>
+        {% else %}
+          <p class="text-gray-800 font-semibold">₹{{ product.price }}/kg</p>
+        {% endif %}
+      </a>
+    {% empty %}
+      <p class="col-span-full text-center text-gray-500">No products available.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="flex items-center justify-center min-h-screen bg-gray-900">
+  <div class="bg-gray-800 p-10 rounded-2xl shadow-2xl w-full max-w-md">
+    <!-- Logo -->
+    <div class="flex justify-center mb-6">
+      <img src="https://i.pinimg.com/736x/dd/7b/d8/dd7bd804bd1df5cf4f4628420c8898a4.jpg" alt="Logo" class="w-16 h-16">
+    </div>
+
+    <h2 class="text-2xl font-bold text-center text-white mb-6">Login to your account</h2>
+
+    <form method="POST" class="space-y-5">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="bg-red-600 text-white p-2 rounded text-sm">
+          {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <!-- Username Field -->
+      <div>
+        <label for="id_username" class="block text-white text-sm font-medium mb-1">Email or Phone</label>
+        {{ form.username }}
+        {% if form.username.errors %}
+          <p class="text-red-400 text-sm mt-1">{{ form.username.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Password Field -->
+      <div>
+        <label for="id_password" class="block text-white text-sm font-medium mb-1">Password</label>
+        {{ form.password }}
+        {% if form.password.errors %}
+          <p class="text-red-400 text-sm mt-1">{{ form.password.errors.0 }}</p>
+        {% endif %}
+        
+        <!-- Forgot password -->
+        <div class="text-right mt-1">
+          <a href="{% url 'password_reset' %}" class="text-sm text-blue-400 hover:underline">Forgot Password?</a>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition duration-200">
+        Login
+      </button>
+    </form>
+
+    <!-- Links -->
+    <div class="mt-6 text-center text-sm text-gray-300">
+      Don’t have an account?
+      <a href="{% url 'signup' %}" class="text-blue-400 hover:underline">User Sign Up</a> |
+      <a href="{% url 'vendor_signup' %}" class="text-blue-400 hover:underline">Vendor Sign Up</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

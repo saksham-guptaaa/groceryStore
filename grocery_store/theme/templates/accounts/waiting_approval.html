@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-900 text-white">
+  <div class="bg-gray-800 p-8 rounded-lg shadow-lg text-center w-full max-w-md">
+    <h1 class="text-2xl font-semibold mb-4">Vendor Approval Pending</h1>
+    <p class="mb-4">Thank you for registering as a vendor.</p>
+    <p>Your account is currently awaiting admin approval. You’ll be notified once it is activated.</p>
+    <a href="{% url 'logout' %}" class="mt-6 inline-block bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">Logout</a>
+  </div>
+</div>
+{% endblock %}

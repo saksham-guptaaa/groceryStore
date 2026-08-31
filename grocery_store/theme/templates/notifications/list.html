@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-2xl mx-auto py-8">
+  <h2 class="text-2xl font-bold text-white mb-6">Notifications</h2>
+  {% for note in notifications %}
+    <div class="bg-gray-800 text-white p-4 mb-4 rounded-xl shadow">
+      <p>{{ note.message }}</p>
+      <p class="text-sm text-gray-400">{{ note.created_at }}</p>
+    </div>
+  {% empty %}
+    <p class="text-white">No notifications.</p>
+  {% endfor %}
+</div>
+{% endblock %}

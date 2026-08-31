@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="p-6 bg-white rounded shadow max-w-5xl mx-auto">
+
+  <h2 class="text-2xl font-semibold mb-6">📦 Orders Received</h2>
+
+  <!-- Filters -->
+  <form method="GET" class="mb-6 flex flex-wrap gap-4 items-end">
+    <div>
+      <label class="block text-sm font-medium text-gray-700">From</label>
+      <input type="date" name="start_date" value="{{ request.GET.start_date }}" class="form-input border px-3 py-2 rounded w-full">
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700">To</label>
+      <input type="date" name="end_date" value="{{ request.GET.end_date }}" class="form-input border px-3 py-2 rounded w-full">
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Customer Email</label>
+      <input type="text" name="user_email" value="{{ request.GET.user_email }}" class="form-input border px-3 py-2 rounded w-full" placeholder="example@mail.com">
+    </div>
+    <div>
+      <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 mt-6">Filter</button>
+    </div>
+  </form>
+
+  {% if final_orders %}
+    {% for group in final_orders %}
+      <div class="border border-gray-300 p-4 mb-8 rounded bg-gray-50 shadow-sm">
+        <div class="flex justify-between items-center mb-2">
+          <p><strong>🧑 Customer:</strong> {{ group.order.user.full_name }} ({{ group.order.user.phone_number }})</p>
+          <form method="POST" action="{% url 'update_order_status' group.order.id %}" class="flex items-center gap-2">
+            {% csrf_token %}
+            <select name="status" class="border rounded px-2 py-1">
+              {% for key, label in group.order.STATUS_CHOICES %}
+                <option value="{{ key }}" {% if group.order.status == key %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">Update</button>
+          </form>
+        </div>
+
+        <p><strong>📍 Address:</strong> {{ group.order.shipping_address }}</p>
+        <p><strong>💳 Payment:</strong> {{ group.order.payment_method }}</p>
+        <p><strong>🕒 Ordered at:</strong> {{ group.order.created_at|date:"d M Y, H:i" }}</p>
+        <p><strong>📌 Status:</strong> <span class="text-blue-700 font-semibold">{{ group.order.status }}</span></p>
+
+        <hr class="my-3">
+
+        {% for item in group.items %}
+          <p class="text-sm">
+            <strong>🛒 {{ item.product.name }}</strong> — {{ item.weight }} kg × ₹{{ item.price_per_kg }} = ₹{{ item.subtotal }}
+          </p>
+        {% endfor %}
+
+        <hr class="my-3">
+
+        <p><strong>Shipping Charges:</strong> ₹{{ group.shipping_charge }}</p>
+        <p class="text-lg font-semibold text-green-700"><strong>Total:</strong> ₹{{ group.total }}</p>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="text-gray-600">No orders yet.</p>
+  {% endif %}
+</div>
+
+{% endblock %}
